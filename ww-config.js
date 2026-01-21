@@ -2,6 +2,7 @@ export default {
   editor: {
     label: { en: "My Calendar" },
   },
+
   properties: {
     unavailableDates: {
       label: { en: "Unavailable Dates (YYYY-MM-DD)" },
@@ -19,7 +20,7 @@ export default {
       bindingValidation: {
         type: "array",
         tooltip:
-          "A collection of unavailable date strings: `['2026-01-10', '2026-01-15', ...]`",
+          "A collection of unavailable date strings: ['2026-01-10', '2026-01-15', ...]",
       },
       /* wwEditor:end */
     },
@@ -29,20 +30,43 @@ export default {
       type: "Color",
       default: "#4CAF50",
     },
+
     unavailableColor: {
       label: { en: "Unavailable Day Color" },
       type: "Color",
       default: "#E0E0E0",
     },
+
     selectedColor: {
       label: { en: "Selected Day Color" },
       type: "Color",
       default: "#2196F3",
     },
+
     dayColor: {
-      label: { en: "Selected Day Color" },
+      label: { en: "Day Color" },
       type: "Color",
       default: "#2196F3",
     },
   },
+
+  triggerEvents: [
+     {
+    name: "day-selected",
+    label: { en: "On day selected" },
+    event: {
+      value: "",   // must match the key inside emit.event
+      date: 0,     // optional, must match emit.event
+    },
+    default: true,
+  },
+    {
+      name: "month-changed",
+      label: { en: "On month changed" },
+      event: {
+        month: 0,
+        year: 0,
+      },
+    },
+  ],
 };

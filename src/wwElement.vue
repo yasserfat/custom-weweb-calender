@@ -11,7 +11,9 @@
 
     <!-- Week Days -->
     <div class="week-days">
-      <div v-for="day in weekDays" :key="day" class="week-day">{{ day }}</div>
+      <div v-for="day in weekDays" :key="day" class="week-day">
+        {{ day }}
+      </div>
     </div>
 
     <!-- Calendar Grid -->
@@ -41,9 +43,13 @@
 <script>
 export default {
   name: "MyCalendar",
+
   props: {
     content: { type: Object, required: true },
   },
+
+  emits: ["trigger-event"],
+
   data() {
     const today = new Date();
     return {
@@ -67,6 +73,7 @@ export default {
       ],
     };
   },
+
   computed: {
     unavailableDates() {
       return this.content.unavailableDates || [];
@@ -80,9 +87,10 @@ export default {
     selectedColor() {
       return this.content.selectedColor || "#2196F3";
     },
-      dayColor() {
-      return this.content.selectedColor || "#2196F3";
+    dayColor() {
+      return this.content.dayColor || "#2196F3";
     },
+
     // Days in current month
     daysInMonth() {
       return Array.from(
@@ -90,21 +98,23 @@ export default {
           length: new Date(
             this.currentYear,
             this.currentMonth + 1,
-            0
+            0,
           ).getDate(),
         },
-        (_, i) => i + 1
+        (_, i) => i + 1,
       );
     },
+
     // Blank days before first day
     blankDays() {
       const firstDay = new Date(
         this.currentYear,
         this.currentMonth,
-        1
+        1,
       ).getDay();
       return Array.from({ length: firstDay });
     },
+
     // Normalize unavailable dates to YYYY-MM-DD
     normalizedUnavailableDates() {
       return this.unavailableDates.map((date) => {
@@ -116,8 +126,9 @@ export default {
       });
     },
   },
+
   methods: {
-    // Check if day is available (NOT in unavailable list)
+    // Check if day is available
     isAvailable(day) {
       const month = String(this.currentMonth + 1).padStart(2, "0");
       const d = String(day).padStart(2, "0");
@@ -125,24 +136,22 @@ export default {
       return !this.normalizedUnavailableDates.includes(dateStr);
     },
 
-    // Get style for each day
+    // Style for each day
     getDayStyle(day) {
       const month = String(this.currentMonth + 1).padStart(2, "0");
       const d = String(day).padStart(2, "0");
       const dateStr = `${this.currentYear}-${month}-${d}`;
       const available = this.isAvailable(day);
 
-      // Selected date - green background
       if (this.selectedDate === dateStr) {
         return {
-          backgroundColor: this.availableColor,
+          backgroundColor: this.selectedColor,
           color: "#fff",
           cursor: available ? "pointer" : "not-allowed",
           border: "none",
         };
       }
 
-      // Unavailable dates - gray background, not clickable
       if (!available) {
         return {
           color: "#9ca3af",
@@ -151,7 +160,6 @@ export default {
         };
       }
 
-      // Available dates - green border
       return {
         backgroundColor: "transparent",
         color: "#000",
@@ -160,26 +168,28 @@ export default {
     },
 
     // Day clicked
-    selectDay(day) {
-      // Prevent selection of unavailable dates
-      if (!this.isAvailable(day)) {
-        return;
-      }
+selectDay(day) {
+  if (!this.isAvailable(day)) return;
 
-      const month = String(this.currentMonth + 1).padStart(2, "0");
-      const d = String(day).padStart(2, "0");
-      const dateStr = `${this.currentYear}-${month}-${d}`;
+  const month = String(this.currentMonth + 1).padStart(2, "0");
+  const d = String(day).padStart(2, "0");
+  const dateStr = `${this.currentYear}-${month}-${d}`;
 
-      this.selectedDate = dateStr;
-      
-      // Emit to WeWeb
-      this.$emit("trigger-event", {
-        name: "day-selected",
-        event: { date: dateStr },
-      });
-      
-      console.log("Selected date:", dateStr);
-    },
+  this.selectedDate = dateStr;
+
+
+
+ this.$emit("trigger-event", {
+  name: "day-selected",
+  event: {
+    value: dateStr,
+    date: Date.now(),
+   },
+  
+});
+  console.log("Emitting day-selected:", dateStr);
+},
+
 
     prevMonth() {
       if (this.currentMonth === 0) {
@@ -188,7 +198,16 @@ export default {
       } else {
         this.currentMonth--;
       }
+
       this.selectedDate = null;
+
+      this.$emit("trigger-event", {
+        name: "month-changed",
+        event: {
+          month: this.currentMonth + 1,
+          year: this.currentYear,
+        },
+      });
     },
 
     nextMonth() {
@@ -198,7 +217,16 @@ export default {
       } else {
         this.currentMonth++;
       }
+
       this.selectedDate = null;
+
+      this.$emit("trigger-event", {
+        name: "month-changed",
+        event: {
+          month: this.currentMonth + 1,
+          year: this.currentYear,
+        },
+      });
     },
   },
 };
@@ -221,13 +249,11 @@ export default {
 
 .calendar-header button {
   padding: 5px 10px;
-color:#A5A5A5;
+  color: #a5a5a5;
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
 }
-
-
 
 .calendar-header span {
   font-size: 18px;
@@ -240,34 +266,31 @@ color:#A5A5A5;
   font-weight: bold;
   text-align: center;
   margin-bottom: 15px;
-  color: #6C6C6C;
+  color: #6c6c6c;
 }
 
 .week-day {
   padding: 5px 0;
-  color: #6C6C6C  ;
   font-size: 14px;
 }
 
-.calendar-grid {    
+.calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 15px;
 }
 
 .calendar-day {
- display: flex;
- justify-content: center;
- align-items: center;
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border-radius: 50%;
   transition: transform 0.2s;
   font-weight: 500;
-  width:30px;
-  font-size: 13px;
+  width: 30px;
   height: 30px;
   margin: auto;
-
+  font-size: 13px;
 }
 
 .calendar-day:not(.unavailable):not(.blank):hover {
