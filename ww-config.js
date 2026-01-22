@@ -4,8 +4,8 @@ export default {
   },
 
   properties: {
-    unavailableDates: {
-      label: { en: "Unavailable Dates (YYYY-MM-DD)" },
+    availableDates: {
+      label: { en: "Available Dates (YYYY-MM-DD)" },
       type: "Array",
       section: "settings",
       options: {
@@ -20,7 +20,7 @@ export default {
       bindingValidation: {
         type: "array",
         tooltip:
-          "A collection of unavailable date strings: ['2026-01-10', '2026-01-15', ...]",
+          "A collection of available date strings: ['2026-01-10', '2026-01-15', ...]. If empty, all dates are available.",
       },
       /* wwEditor:end */
     },
@@ -51,15 +51,15 @@ export default {
   },
 
   triggerEvents: [
-     {
-    name: "day-selected",
-    label: { en: "On day selected" },
-    event: {
-      value: "",   // must match the key inside emit.event
-      date: 0,     // optional, must match emit.event
+    {
+      name: "day-selected",
+      label: { en: "On day selected" },
+      event: {
+        value: "", // must match the key inside emit.event
+        date: 0, // optional, must match emit.event
+      },
+      default: true,
     },
-    default: true,
-  },
     {
       name: "month-changed",
       label: { en: "On month changed" },

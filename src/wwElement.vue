@@ -41,21 +41,46 @@
 </template>
 
 <script>
+import { computed } from "vue";
+
 export default {
   name: "MyCalendar",
 
   props: {
     content: { type: Object, required: true },
+    uid: { type: String, required: true },
   },
 
   emits: ["trigger-event"],
+
+  setup(props) {
+    const { value: variableValue, setValue } =
+      wwLib.wwVariable.useComponentVariable({
+        uid: props.uid,
+        name: "value",
+        defaultValue: null,
+      });
+
+    const { value: monthYearValue, setValue: setMonthYearValue } =
+      wwLib.wwVariable.useComponentVariable({
+        uid: props.uid,
+        name: "monthYear",
+        defaultValue: null,
+      });
+
+    return {
+      variableValue,
+      setValue,
+      monthYearValue,
+      setMonthYearValue,
+    };
+  },
 
   data() {
     const today = new Date();
     return {
       currentYear: today.getFullYear(),
       currentMonth: today.getMonth(),
-      selectedDate: null,
       weekDays: ["S", "M", "T", "W", "T", "F", "S"],
       monthNames: [
         "January",
@@ -75,8 +100,8 @@ export default {
   },
 
   computed: {
-    unavailableDates() {
-      return this.content.unavailableDates || [];
+    availableDates() {
+      return this.content.availableDates || [];
     },
     availableColor() {
       return this.content.availableColor || "#4CAF50";
@@ -115,9 +140,9 @@ export default {
       return Array.from({ length: firstDay });
     },
 
-    // Normalize unavailable dates to YYYY-MM-DD
-    normalizedUnavailableDates() {
-      return this.unavailableDates.map((date) => {
+    // Normalize available dates to YYYY-MM-DD
+    normalizedAvailableDates() {
+      return this.availableDates.map((date) => {
         const d = new Date(date);
         const year = d.getFullYear();
         const month = String(d.getMonth() + 1).padStart(2, "0");
@@ -127,13 +152,23 @@ export default {
     },
   },
 
+  mounted() {
+    // Set initial month/year value
+    this.updateMonthYear();
+  },
+
   methods: {
     // Check if day is available
     isAvailable(day) {
+      // If no available dates are set, all days are available
+      if (this.availableDates.length === 0) {
+        return true;
+      }
+
       const month = String(this.currentMonth + 1).padStart(2, "0");
       const d = String(day).padStart(2, "0");
       const dateStr = `${this.currentYear}-${month}-${d}`;
-      return !this.normalizedUnavailableDates.includes(dateStr);
+      return this.normalizedAvailableDates.includes(dateStr);
     },
 
     // Style for each day
@@ -143,7 +178,7 @@ export default {
       const dateStr = `${this.currentYear}-${month}-${d}`;
       const available = this.isAvailable(day);
 
-      if (this.selectedDate === dateStr) {
+      if (this.variableValue === dateStr) {
         return {
           backgroundColor: this.selectedColor,
           color: "#fff",
@@ -167,29 +202,31 @@ export default {
       };
     },
 
+    // Update monthYear variable
+    updateMonthYear() {
+      const month = String(this.currentMonth + 1).padStart(2, "0");
+      const monthYearStr = `${this.currentYear}-${month}`;
+      this.setMonthYearValue(monthYearStr);
+    },
+
     // Day clicked
-selectDay(day) {
-  if (!this.isAvailable(day)) return;
+    selectDay(day) {
+      if (!this.isAvailable(day)) return;
 
-  const month = String(this.currentMonth + 1).padStart(2, "0");
-  const d = String(day).padStart(2, "0");
-  const dateStr = `${this.currentYear}-${month}-${d}`;
+      const month = String(this.currentMonth + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      const dateStr = `${this.currentYear}-${month}-${d}`;
 
-  this.selectedDate = dateStr;
+      this.setValue(dateStr);
 
-
-
- this.$emit("trigger-event", {
-  name: "day-selected",
-  event: {
-    value: dateStr,
-    date: Date.now(),
-   },
-  
-});
-  console.log("Emitting day-selected:", dateStr);
-},
-
+      this.$emit("trigger-event", {
+        name: "day-selected",
+        event: {
+          value: dateStr,
+          date: Date.now(),
+        },
+      });
+    },
 
     prevMonth() {
       if (this.currentMonth === 0) {
@@ -199,7 +236,7 @@ selectDay(day) {
         this.currentMonth--;
       }
 
-      this.selectedDate = null;
+      this.updateMonthYear();
 
       this.$emit("trigger-event", {
         name: "month-changed",
@@ -218,7 +255,7 @@ selectDay(day) {
         this.currentMonth++;
       }
 
-      this.selectedDate = null;
+      this.updateMonthYear();
 
       this.$emit("trigger-event", {
         name: "month-changed",
