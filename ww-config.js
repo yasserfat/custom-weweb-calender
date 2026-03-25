@@ -1,11 +1,11 @@
 export default {
   editor: {
-    label: { en: "My Calendar" },
+    label: { en: "Mon Calendrier", fr: "Mon Calendrier" },
   },
 
   properties: {
     availableDates: {
-      label: { en: "Available Dates (YYYY-MM-DD)" },
+      label: { en: "Dates disponibles (AAAA-MM-JJ)", fr: "Dates disponibles (AAAA-MM-JJ)" },
       type: "Array",
       section: "settings",
       options: {
@@ -20,31 +20,31 @@ export default {
       bindingValidation: {
         type: "array",
         tooltip:
-          "A collection of available date strings: ['2026-01-10', '2026-01-15', ...]. If empty, all dates are available.",
+          "Une liste de dates : ['2026-01-10', '2026-01-15']. Si vide, toutes les dates sont disponibles.",
       },
       /* wwEditor:end */
     },
 
     availableColor: {
-      label: { en: "Available Day Color" },
+      label: { en: "Couleur jour disponible", fr: "Couleur jour disponible" },
       type: "Color",
       default: "#4CAF50",
     },
 
     unavailableColor: {
-      label: { en: "Unavailable Day Color" },
+      label: { en: "Couleur jour indisponible", fr: "Couleur jour indisponible" },
       type: "Color",
       default: "#E0E0E0",
     },
 
     selectedColor: {
-      label: { en: "Selected Day Color" },
+      label: { en: "Couleur jour sélectionné", fr: "Couleur jour sélectionné" },
       type: "Color",
       default: "#2196F3",
     },
 
     dayColor: {
-      label: { en: "Day Color" },
+      label: { en: "Couleur du texte", fr: "Couleur du texte" },
       type: "Color",
       default: "#2196F3",
     },
@@ -53,16 +53,16 @@ export default {
   triggerEvents: [
     {
       name: "day-selected",
-      label: { en: "On day selected" },
+      label: { en: "On day selected", fr: "Jour sélectionné" },
       event: {
-        value: "", // must match the key inside emit.event
-        date: 0, // optional, must match emit.event
+        value: "",
+        date: 0,
       },
       default: true,
     },
     {
       name: "month-changed",
-      label: { en: "On month changed" },
+      label: { en: "On month changed", fr: "Mois modifié" },
       event: {
         month: 0,
         year: 0,

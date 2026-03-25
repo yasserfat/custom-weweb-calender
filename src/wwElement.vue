@@ -1,6 +1,5 @@
 <template>
   <div class="calendar">
-    <!-- Month Header -->
     <div class="calendar-header">
       <span>{{ monthNames[currentMonth] }} {{ currentYear }}</span>
       <div>
@@ -9,23 +8,19 @@
       </div>
     </div>
 
-    <!-- Week Days -->
     <div class="week-days">
       <div v-for="day in weekDays" :key="day" class="week-day">
         {{ day }}
       </div>
     </div>
 
-    <!-- Calendar Grid -->
     <div class="calendar-grid">
-      <!-- Blank days -->
       <div
         v-for="(blank, index) in blankDays"
         :key="'blank-' + index"
         class="calendar-day blank"
       ></div>
 
-      <!-- Days -->
       <div
         v-for="day in daysInMonth"
         :key="day"
@@ -81,20 +76,20 @@ export default {
     return {
       currentYear: today.getFullYear(),
       currentMonth: today.getMonth(),
-      weekDays: ["S", "M", "T", "W", "T", "F", "S"],
+      weekDays: ["D", "L", "M", "M", "J", "V", "S"],
       monthNames: [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
+        "Janvier",
+        "Février",
+        "Mars",
+        "Avril",
+        "Mai",
+        "Juin",
+        "Juillet",
+        "Août",
+        "Septembre",
+        "Octobre",
+        "Novembre",
+        "Décembre",
       ],
     };
   },
@@ -116,7 +111,6 @@ export default {
       return this.content.dayColor || "#2196F3";
     },
 
-    // Days in current month
     daysInMonth() {
       return Array.from(
         {
@@ -130,7 +124,6 @@ export default {
       );
     },
 
-    // Blank days before first day
     blankDays() {
       const firstDay = new Date(
         this.currentYear,
@@ -140,7 +133,6 @@ export default {
       return Array.from({ length: firstDay });
     },
 
-    // Normalize available dates to YYYY-MM-DD
     normalizedAvailableDates() {
       return this.availableDates.map((date) => {
         const d = new Date(date);
@@ -153,14 +145,11 @@ export default {
   },
 
   mounted() {
-    // Set initial month/year value
     this.updateMonthYear();
   },
 
   methods: {
-    // Check if day is available
     isAvailable(day) {
-      // If no available dates are set, all days are available
       if (this.availableDates.length === 0) {
         return true;
       }
@@ -171,7 +160,6 @@ export default {
       return this.normalizedAvailableDates.includes(dateStr);
     },
 
-    // Style for each day
     getDayStyle(day) {
       const month = String(this.currentMonth + 1).padStart(2, "0");
       const d = String(day).padStart(2, "0");
@@ -202,14 +190,12 @@ export default {
       };
     },
 
-    // Update monthYear variable
     updateMonthYear() {
       const month = String(this.currentMonth + 1).padStart(2, "0");
       const monthYearStr = `${this.currentYear}-${month}`;
       this.setMonthYearValue(monthYearStr);
     },
 
-    // Day clicked
     selectDay(day) {
       if (!this.isAvailable(day)) return;
 
@@ -290,6 +276,8 @@ export default {
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
+  background: none;
+  border: none;
 }
 
 .calendar-header span {
